@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Misión 1.5 °C</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ===================== ENCABEZADO ===================== -->
+  <header class="topbar">
+    <h1 class="logo">MISIÓN <span>1.5&nbsp;°C</span></h1>
+    <div class="controles">
+      <button id="btn-play" class="btn">▶ Iniciar</button>
+      <button id="btn-reset" class="btn btn-ghost">↺ Reiniciar</button>
+    </div>
+  </header>
+
+  <!-- ===================== HUD DE MÉTRICAS ===================== -->
+  <section class="hud">
+    <div class="hud-item">
+      <span class="etq">AÑO</span>
+      <span id="hud-anio" class="valor">2025</span>
+    </div>
+    <div class="hud-item">
+      <span class="etq">TEMPERATURA</span>
+      <span id="hud-temp" class="valor">1.20 °C</span>
+    </div>
+    <div class="hud-item">
+      <span class="etq">PROYECCIÓN 2100</span>
+      <span id="hud-proy" class="valor">—</span>
+    </div>
+    <div class="hud-item">
+      <span class="etq">PIB GLOBAL</span>
+      <span id="hud-gdp" class="valor">100</span>
+    </div>
+    <div class="hud-item barra">
+      <span class="etq">CAPITAL POLÍTICO <b id="val-capital">60</b></span>
+      <div class="track"><div id="bar-capital" class="fill fill-capital"></div></div>
+    </div>
+    <div class="hud-item barra">
+      <span class="etq">DESCONTENTO SOCIAL <b id="val-descontento">20</b></span>
+      <div class="track"><div id="bar-descontento" class="fill fill-descontento"></div></div>
+    </div>
+  </section>
+
+  <!-- Coach: guía dinámica que enseña causa→efecto -->
+  <div id="coach" class="coach">Activa tu primera política para empezar a recortar emisiones.</div>
+
+  <!-- ===================== ZONA CENTRAL ===================== -->
+  <main class="tablero">
+
+    <!-- Columna izquierda: mapa + gráfico -->
+    <div class="visuales">
+      <div class="panel">
+        <div id="mapa-label" class="panel-titulo">Estrés térmico global — 1.20 °C</div>
+        <!-- Mapa estilizado. Las "region" cambian de color por temperatura.
+             GPT puede reemplazar estos paths por un mapa real del mundo. -->
+        <svg id="mapa" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid meet">
+          <rect x="0" y="0" width="600" height="300" class="oceano"/>
+          <!-- Continentes: class="region" + data-lat (0=polo,1=ecuador) → renderMapa() los colorea -->
+          <path class="region" data-lat="0.52" d="M20,40 L33,32 L53,53 L88,63 L93,70 L97,85 L117,112 L150,123 L155,115 L167,108 L165,98 L183,80 L213,72 L210,50 L190,45 L158,25 L75,33 Z" title="América del Norte"/>
+          <path class="region" data-lat="0.21" d="M205,42 L213,27 L232,18 L252,22 L258,33 L244,43 L224,47 Z" title="Groenlandia"/>
+          <path class="region" data-lat="0.83" d="M172,137 L200,132 L217,142 L242,157 L237,188 L207,207 L180,225 L188,242 L175,180 L167,158 L167,148 Z" title="América del Sur"/>
+          <path class="region" data-lat="0.43" d="M285,88 L303,83 L312,77 L327,87 L338,88 L343,83 L350,77 L342,32 L308,50 L295,53 L292,67 L283,63 L285,77 Z" title="Europa"/>
+          <path class="region" data-lat="0.40" d="M282,55 L292,55 L294,65 L287,68 L281,63 Z" title="Islas Británicas"/>
+          <path class="region" data-lat="0.28" d="M260,45 L271,44 L272,50 L261,51 Z" title="Islandia"/>
+          <path class="region" data-lat="0.94" d="M290,90 L358,98 L355,103 L385,132 L368,157 L358,193 L330,208 L320,197 L320,158 L303,142 L272,127 L272,115 Z" title="África"/>
+          <path class="region" data-lat="0.56" d="M343,83 L373,83 L397,110 L400,113 L415,112 L428,137 L433,128 L453,113 L478,133 L473,148 L495,113 L502,98 L517,83 L542,67 L572,65 L600,42 L600,25 L467,28 L400,37 L353,67 Z" title="Asia"/>
+          <path class="region" data-lat="0.70" d="M490,187 L518,170 L542,168 L555,197 L552,213 L515,207 L490,207 Z" title="Australia"/>
+          <path class="region" data-lat="0.99" d="M480,140 L498,140 L500,158 L483,158 Z" title="Borneo"/>
+          <path class="region" data-lat="1.00" d="M457,140 L470,147 L478,160 L466,162 L455,150 Z" title="Sumatra"/>
+          <path class="region" data-lat="0.94" d="M517,158 L553,163 L553,172 L519,168 Z" title="Nueva Guinea"/>
+          <path class="region" data-lat="0.87" d="M490,120 L497,125 L496,135 L489,130 L488,122 Z" title="Filipinas"/>
+          <path class="region" data-lat="0.79" d="M372,168 L378,172 L381,190 L374,193 L368,185 L368,170 Z" title="Madagascar"/>
+          <path class="region" data-lat="0.60" d="M517,78 L525,88 L533,97 L527,100 L519,90 Z" title="Japón"/>
+          <path class="region" data-lat="0.52" d="M567,218 L574,228 L571,233 L565,226 Z M573,210 L578,215 L576,220 L572,217 Z" title="Nueva Zelanda"/>
+        </svg>
+      </div>
+
+      <div class="panel">
+        <div class="panel-titulo">Temperatura: histórico y proyección</div>
+        <svg id="chart" viewBox="0 0 600 260" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="leyenda">
+          <span class="lg lg-hist">— histórico</span>
+          <span class="lg lg-proy">– – proyección</span>
+          <span class="lg lg-meta">— meta 1.5 °C</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Columna derecha: políticas -->
+    <div class="panel panel-politicas">
+      <div class="panel-titulo">Políticas climáticas</div>
+      <div id="politicas" class="grid-politicas"><!-- generado por JS --></div>
+    </div>
+  </main>
+
+  <!-- ===================== PANTALLA DE INICIO / TUTORIAL ===================== -->
+  <div id="intro-panel" class="overlay">
+    <div class="modal modal-intro">
+      <h2 class="intro-titulo">MISIÓN <span>1.5&nbsp;°C</span></h2>
+      <p class="intro-sub">Eres líder mundial. Tu misión: evitar que el planeta supere
+        <b>+1.5&nbsp;°C</b> al año <b>2100</b>.</p>
+
+      <div class="intro-bloque">
+        <span class="intro-h">⏱ El tiempo corre solo</span>
+        <p>Cada minuto real = 5 años de juego. Una partida dura ~15 min (2025→2100).
+          Puedes pausar cuando quieras.</p>
+      </div>
+
+      <div class="intro-bloque">
+        <span class="intro-h">🎛 Gestionas tres recursos</span>
+        <ul class="intro-lista">
+          <li><b class="c-cian">Capital político</b> — lo gastas para activar políticas. Se recupera con el tiempo.</li>
+          <li><b class="c-magenta">Descontento social</b> — sube con el calor y las medidas duras. Si llega a 100, caes.</li>
+          <li><b class="c-verde">PIB global</b> — la salud económica del mundo.</li>
+        </ul>
+      </div>
+
+      <div class="intro-bloque">
+        <span class="intro-h">🌡 Cómo ganar</span>
+        <p>Activa políticas para recortar emisiones. Mira la <b>PROYECCIÓN 2100</b>:
+          es tu brújula. Si está en verde (≤1.5 °C), vas bien; si está en rojo, necesitas
+          más acción. Ninguna política sola alcanza: hay que combinar.</p>
+      </div>
+
+      <button id="btn-comenzar" class="btn btn-grande">Comenzar misión ▶</button>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL CIENCIA ===================== -->
+  <div id="modal-ciencia" class="overlay oculto">
+    <div class="modal">
+      <h2 class="modal-titulo"></h2>
+      <p class="modal-cuerpo"></p>
+      <button class="btn" data-cerrar="modal-ciencia">Entendido</button>
+    </div>
+  </div>
+
+  <!-- ===================== MODAL EVENTO ===================== -->
+  <div id="modal-evento" class="overlay oculto">
+    <div class="modal modal-evento">
+      <h2 class="modal-titulo"></h2>
+      <p class="modal-cuerpo"></p>
+      <div class="evento-opciones"><!-- botones generados por JS --></div>
+    </div>
+  </div>
+
+  <!-- ===================== PANTALLA FINAL ===================== -->
+  <div id="final-panel" class="overlay oculto">
+    <div class="modal modal-final">
+      <h2 class="final-titulo"></h2>
+      <p class="final-texto"></p>
+      <p class="final-stats"></p>
+      <div class="final-leccion-box">
+        <span class="final-leccion-h">💡 ¿Qué nos enseña?</span>
+        <p class="final-leccion"></p>
+      </div>
+      <p class="final-fuentes">Fuentes: Acuerdo de París (2015) · IPCC · Simulador En-ROADS (MIT Sloan / Climate Interactive)</p>
+      <button id="btn-final-reset" class="btn" onclick="reiniciar()">Jugar de nuevo</button>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
